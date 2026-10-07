@@ -3,7 +3,7 @@
   "name": "UX Doctor - Evidence-Based UX & Accessibility Auditor",
   "version": "0.1.0",
   "description": "Analyzes the active tab for UX and accessibility issues, backing every finding with DOM evidence.",
-  "permissions": ["activeTab", "scripting", "sidePanel"],
+  "permissions": ["tabs", "sidePanel"],
   "background": {
     "service_worker": "src/background/service-worker.ts",
     "type": "module"
