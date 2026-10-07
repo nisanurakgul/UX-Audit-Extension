@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>UX Doctor</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <main>
+      <h1>UX Doctor</h1>
+      <p class="subtitle">Evidence-Based UX &amp; Accessibility Auditor</p>
+
+      <button id="analyze-btn" type="button">Analyze Current Page</button>
+
+      <section id="result" class="result" hidden>
+        <dl>
+          <dt>Title</dt>
+          <dd id="result-title"></dd>
+          <dt>URL</dt>
+          <dd id="result-url"></dd>
+        </dl>
+      </section>
+
+      <p id="status" class="status" role="status"></p>
+    </main>
+    <script type="module" src="panel.ts"></script>
+  </body>
+</html>
