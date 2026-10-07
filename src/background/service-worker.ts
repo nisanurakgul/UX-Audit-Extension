@@ -1,8 +1,11 @@
 import { collectPageInfo } from "../content/content-script";
 import { MESSAGE_TYPES, type ExtensionMessage } from "../shared/messaging";
 
-chrome.runtime.onInstalled.addListener(() => {
-  chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
+chrome.action.onClicked.addListener((tab) => {
+  if (!tab.id) {
+    return;
+  }
+  chrome.sidePanel.open({ tabId: tab.id });
 });
 
 chrome.runtime.onMessage.addListener((message: ExtensionMessage) => {
