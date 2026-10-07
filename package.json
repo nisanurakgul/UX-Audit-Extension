@@ -1,0 +1,18 @@
+{
+  "name": "ux-doctor",
+  "version": "0.1.0",
+  "description": "UX Doctor - Evidence-Based UX & Accessibility Auditor (Chrome Extension)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@crxjs/vite-plugin": "^3.0.0",
+    "@types/chrome": "^0.3.4",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.3"
+  }
+}
