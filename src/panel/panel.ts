@@ -1,10 +1,19 @@
 import { MESSAGE_TYPES, type ExtensionMessage } from "../shared/messaging";
+import { deterministicScore, combinedScore } from "../shared/scoring";
 
 const analyzeButton = document.querySelector<HTMLButtonElement>("#analyze-btn")!;
 const resultSection = document.querySelector<HTMLElement>("#result")!;
 const resultTitle = document.querySelector<HTMLElement>("#result-title")!;
 const resultUrl = document.querySelector<HTMLElement>("#result-url")!;
 const statusEl = document.querySelector<HTMLElement>("#status")!;
+const findingsEl = document.querySelector<HTMLOListElement>("#findings")!;
+const exportButton = document.querySelector<HTMLButtonElement>("#export-btn")!;
+let lastReport: unknown;
+const consent=document.querySelector<HTMLInputElement>("#llm-consent")!;
+const llmButton=document.querySelector<HTMLButtonElement>("#llm-btn")!;
+findingsEl.addEventListener("click",async(e)=>{const li=(e.target as HTMLElement).closest("li[data-selector]");if(!li)return;const selector=li.getAttribute("data-selector")!;const [tab]=await chrome.tabs.query({active:true,currentWindow:true});if(!tab?.id)return;await chrome.scripting.executeScript({target:{tabId:tab.id},func:(sel)=>{document.querySelectorAll("[data-uxdoctor-highlight]").forEach(x=>{x.removeAttribute("data-uxdoctor-highlight");(x as HTMLElement).style.outline=""});const el=document.querySelector(sel) as HTMLElement|null;if(el){el.setAttribute("data-uxdoctor-highlight","true");el.style.outline="4px solid #f97316";el.style.outlineOffset="3px";el.scrollIntoView({behavior:"smooth",block:"center"})}},args:[selector]});});
+consent.addEventListener("change",()=>{llmButton.disabled=!consent.checked});
+llmButton.addEventListener("click",async()=>{if(!consent.checked||!lastReport)return;const p=lastReport as any; if(/login|account|patient|medical|portal/i.test(p.url)||p.findings.some((f:any)=>/email|password|ssn|health|patient/i.test(f.evidence))){setStatus("External analysis blocked: page may contain sensitive information.");return;}llmButton.disabled=true;setStatus("Sending sanitized structure only…");try{const [{result}]=await chrome.scripting.executeScript({target:{tabId:(await chrome.tabs.query({active:true,currentWindow:true}))[0].id!},func:()=>Array.from(document.querySelectorAll("main,header,nav,button,a[href],h1,h2,h3,[role=button]")).slice(0,200).map(e=>({selector:e.id?`#${CSS.escape(e.id)}`:e.tagName.toLowerCase(),text:(e.textContent||"").trim().slice(0,100),role:e.getAttribute("role")||e.tagName.toLowerCase(),visible:!!(e as HTMLElement).offsetWidth}))});const response=await fetch("http://127.0.0.1:8787/analyze",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({confirmed:true,sensitive:false,elements:result})});const data=await response.json();if(!response.ok)throw Error(data.error||"Backend error");p.norman=data;document.querySelector("#scores")!.textContent=data.principles.map((x:any)=>`${x.name}: ${x.score}/100`).join(" · ");setStatus(`Claude findings accepted: ${data.validation.accepted}; rejected: ${data.validation.rejected}`)}catch(e){setStatus(`Norman analysis unavailable: ${(e as Error).message}`)}finally{llmButton.disabled=false}});
 
 function setStatus(message: string) {
   statusEl.textContent = message;
@@ -23,6 +32,12 @@ analyzeButton.addEventListener("click", () => {
 });
 
 chrome.runtime.onMessage.addListener((message: ExtensionMessage) => {
+  if ((message as any).type === MESSAGE_TYPES.AUDIT_RESULT) {
+    const report=(message as any).payload; lastReport=report; setLoading(false); resultTitle.textContent=report.title; resultUrl.textContent=report.url; findingsEl.replaceChildren();
+    const counts={Critical:0,High:0,Medium:0,Low:0};for(const f of report.findings)counts[f.severity as keyof typeof counts]++;const det=deterministicScore(counts);report.scoring=combinedScore(det,null);document.querySelector("#scores")!.textContent=`Deterministic score: ${det}/100 (100 − severity penalties: Critical 20, High 12, Medium 6, Low 2). Interpretive score unavailable; combined score equals deterministic score.`;
+    for(const f of report.findings){const li=document.createElement("li");li.dataset.selector=f.selector;li.tabIndex=0;li.setAttribute("role","button");li.textContent=`${f.title} — ${f.selector} — ${f.evidence} [click to highlight]`;findingsEl.append(li)}
+    exportButton.disabled=false; resultSection.hidden=false; setStatus(`${report.findings.length} evidence-based findings. External analysis is off.`);
+  }
   if (message.type === MESSAGE_TYPES.PAGE_INFO_RESULT) {
     setLoading(false);
     resultTitle.textContent = message.payload.title || "(no title)";
@@ -35,3 +50,4 @@ chrome.runtime.onMessage.addListener((message: ExtensionMessage) => {
     setStatus(message.payload.reason);
   }
 });
+exportButton.addEventListener("click",()=>{if(!lastReport)return;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(lastReport,null,2)],{type:"application/json"}));a.download="ux-doctor-report.json";a.click();URL.revokeObjectURL(a.href)});

@@ -11,6 +11,11 @@
       <p class="subtitle">Evidence-Based UX &amp; Accessibility Auditor</p>
 
       <button id="analyze-btn" type="button">Analyze Current Page</button>
+      <button id="export-btn" type="button" disabled>Export JSON report</button>
+      <label><input id="llm-consent" type="checkbox" /> Send sanitized page structure to Claude (requires local backend)</label>
+      <button id="llm-btn" type="button" disabled>Run Norman analysis</button>
+      <p id="privacy">Privacy: local audit only. Form values and keyboard events are never collected.</p>
+      <p id="scores"></p>
 
       <section id="result" class="result" hidden>
         <dl>
@@ -20,6 +25,7 @@
           <dd id="result-url"></dd>
         </dl>
       </section>
+      <ol id="findings"></ol>
 
       <p id="status" class="status" role="status"></p>
     </main>

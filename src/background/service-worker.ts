@@ -1,34 +1,18 @@
 import { MESSAGE_TYPES, type ExtensionMessage } from "../shared/messaging";
 
-chrome.action.onClicked.addListener((tab) => {
-  if (!tab.id) {
-    return;
-  }
-  chrome.sidePanel.open({ tabId: tab.id });
-});
-
+chrome.action.onClicked.addListener((tab) => { if (tab.id) void chrome.sidePanel.open({ tabId: tab.id }); });
 chrome.runtime.onMessage.addListener((message: ExtensionMessage) => {
-  if (message.type !== MESSAGE_TYPES.ANALYZE_PAGE_REQUEST) {
-    return;
-  }
-
-  (async () => {
-    const [activeTab] = await chrome.tabs.query({
-      active: true,
-      currentWindow: true,
-    });
-
-    if (!activeTab?.url) {
-      chrome.runtime.sendMessage({
-        type: MESSAGE_TYPES.PAGE_INFO_ERROR,
-        payload: { reason: "Could not read the active tab's information." },
-      });
-      return;
-    }
-
-    chrome.runtime.sendMessage({
-      type: MESSAGE_TYPES.PAGE_INFO_RESULT,
-      payload: { url: activeTab.url, title: activeTab.title ?? "" },
-    });
-  })();
+ if(message.type!==MESSAGE_TYPES.ANALYZE_PAGE_REQUEST)return;
+ void (async()=>{const [tab]=await chrome.tabs.query({active:true,currentWindow:true});if(!tab?.id){chrome.runtime.sendMessage({type:MESSAGE_TYPES.PAGE_INFO_ERROR,payload:{reason:"No active tab available."}});return;}
+ try{const [{result}]=await chrome.scripting.executeScript({target:{tabId:tab.id},func:()=>{
+ type F={id:string;title:string;category:string;source:"deterministic";selector:string;evidence:string;measuredValue?:string;ruleId:string;severity:"Critical"|"High"|"Medium"|"Low";explanation:string;recommendation:string};const findings:F[]=[];
+ const selector=(e:Element)=>{if(e.id)return `#${CSS.escape(e.id)}`;const a:string[]=[];let n:Element|null=e;while(n&&n!==document.documentElement){let s=n.tagName.toLowerCase();if(n.classList.length)s+="."+[...n.classList].slice(0,2).map(CSS.escape).join(".");const p=n.parentElement;if(p){const same=[...p.children].filter(x=>x.tagName===n!.tagName);if(same.length>1)s+=`:nth-of-type(${same.indexOf(n)+1})`;}a.unshift(s);n=n.parentElement;}return a.join(" > ")};
+ const add=(e:Element,title:string,ruleId:string,severity:F["severity"],evidence:string,why:string,fix:string,value?:string)=>findings.push({id:`${ruleId}-${findings.length+1}`,title,category:"Accessibility",source:"deterministic",selector:selector(e),evidence,ruleId,severity,explanation:why,recommendation:fix,measuredValue:value});
+ document.querySelectorAll("img").forEach(e=>{if(!e.hasAttribute("alt"))add(e,"Image alternative text missing","image-alt","Medium","alt attribute absent","Screen reader users may not learn the image purpose.","Supply meaningful alt text or alt=\"\" for decorative images.")});
+ document.querySelectorAll("input:not([type=hidden]),select,textarea").forEach(e=>{const id=e.id,accessible=!!e.getAttribute("aria-label")||!!e.getAttribute("aria-labelledby")||!!e.closest("label")||!!(id&&document.querySelector(`label[for="${CSS.escape(id)}"]`));if(!accessible)add(e,"Form control has no accessible label","label","High","No associated label or ARIA name","Assistive technology cannot reliably convey this control's purpose.","Associate a visible label or accurate accessible name.")});
+ document.querySelectorAll("a[href],button,input[type=button],input[type=submit],[role=button]").forEach(e=>{const r=e.getBoundingClientRect();if(r.width<24||r.height<24)add(e,"Interactive target below 24×24 CSS pixels","target-size","Low",`Rendered ${r.width.toFixed(1)}×${r.height.toFixed(1)} CSS px`,"Small controls can be hard to activate and may fail WCAG 2.2 target size.","Enlarge the target or meet a documented spacing exception.",`${r.width.toFixed(1)}×${r.height.toFixed(1)} CSS px`)});
+ const lang=document.documentElement.getAttribute("lang")||"";if(!lang.trim()||!/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(lang))add(document.documentElement,"Page language missing or invalid","html-lang","High",`html lang=${JSON.stringify(lang)}`,"Screen readers rely on the declared language.","Set a valid BCP 47 language tag on html.");
+ const contrast=(s:string)=>{const m=s.match(/\d+(?:\.\d+)?/g);if(!m||m.length<3)return null;const v=m.slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+ document.querySelectorAll("body *").forEach(e=>{if(e.children.length||!e.textContent?.trim())return;const c=getComputedStyle(e),fg=contrast(c.color),bg=contrast(c.backgroundColor);if(fg===null||bg===null||c.backgroundColor.includes("0)"))return;const ratio=(Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05);if(ratio<4.5)add(e,"Text contrast below WCAG AA","color-contrast","Medium",`Foreground ${c.color}; background ${c.backgroundColor}; ratio ${ratio.toFixed(2)}:1`,"Text may be difficult to read for users with low vision.","Adjust foreground or background to reach 4.5:1 (3:1 for large text).",`${ratio.toFixed(2)}:1`)});
+ return {url:location.href,title:document.title,auditedAt:new Date().toISOString(),language:lang,findings,limitations:["axe-core scan is not bundled in this build; this report contains the five implemented local checks only.","Contrast detection skips transparent and layered backgrounds; verify manually."]};}});chrome.runtime.sendMessage({type:MESSAGE_TYPES.AUDIT_RESULT,payload:result});}catch{chrome.runtime.sendMessage({type:MESSAGE_TYPES.PAGE_INFO_ERROR,payload:{reason:"This tab is restricted or unavailable for inspection."}})}})();
 });

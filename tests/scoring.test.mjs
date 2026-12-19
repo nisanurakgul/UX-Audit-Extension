@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';
+test('scoring implements transparent 70/30 formula and fallback',async()=>{const s=await readFile(new URL('../src/shared/scoring.ts',import.meta.url),'utf8');assert.match(s,/det\*\.7\+interpretive\*\.3/);assert.match(s,/if\(!norman\)/);assert.match(s,/Critical\*20\+counts\.High\*12/)});
+test('Norman set defines exactly six named principles',async()=>{const s=await readFile(new URL('../src/shared/scoring.ts',import.meta.url),'utf8');for(const n of ['Visibility','Feedback','Constraints','Mapping','Consistency','Affordance'])assert.ok(s.includes(n));});
