@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests",
+    "test": "tsc --ignoreConfig src/shared/scoring.ts --target ES2022 --module ES2022 --outDir .test-build --skipLibCheck && node --test tests",
     "lint": "tsc --noEmit"
   },
   "devDependencies": {

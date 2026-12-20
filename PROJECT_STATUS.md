@@ -10,9 +10,9 @@ Updated 2026-12-19. Status reflects repository inspection and local checks only.
 | Claude backend security | Partial | Localhost endpoint; requires ANTHROPIC_API_KEY and has not been exercised against provider. |
 | Privacy | Partial | No keyboard/input value reads; endpoint requires confirmation and rejects `sensitive`; extension UI transmission confirmation and robust sensitive detection not implemented. |
 | Evidence validation | Partial | Backend checks submitted selectors and cited text; selector existence in live DOM is not checked by extension. |
-| Scoring and export | Partial | Severity penalty deterministic score and 70/30 combination/fallback formulas added; validated six-score schema module exists but panel does not yet validate backend response scores before display. JSON export exists. |
+| Scoring and export | Partial | Deterministic score and 70/30 blend/fallback integrated in panel; backend scores validated for exactly six principles before display/blending. JSON export includes scoring once generated. |
 | DOM highlighting | Partial | Findings are clickable and invoke selector lookup, scroll, and outline; not runtime-verified in Chrome. |
-| Automated tests | Partial | Node tests cover static check presence and report mechanics, not browser DOM behavior. |
+| Automated tests | Partial | 7 tests pass, including execution of compiled scoring functions and mocked six-principle payloads. Browser DOM/runtime tests not available. |
 | Three public website audits / three reports | Pending | No browser automation or network permission available in this execution. Reports directory intentionally has no fabricated reports. |
 | Consistency / hallucination metrics | Pending | Requires actual repeated Claude calls and captured outputs. |
 | Manual keyboard and screen reader comparison | Pending | Physical browser and screen-reader use required. |
@@ -27,7 +27,10 @@ Updated 2026-12-19. Status reflects repository inspection and local checks only.
 - `npm test`, `npm run lint`: scripts now defined; rerun required.
 - `npm view axe-core` failed with DNS `ENOTFOUND registry.npmjs.org`; npm cache contains no axe-core. axe-core remains absent.
 - Git inspection: no Git process and no `.git/index.lock`; `.git` directory inaccessible to normal Git writes in this managed workspace. No stale lock existed to remove.
-- Scoring tests inspect formulas and principle names; they do not execute the TypeScript scoring module. Browser/runtime test unavailable.
+- Network diagnostics: registry `https://registry.npmjs.org/`, no proxy configured, DNS lookup returned no address, TCP connectivity failed, cache has no axe-core. No credentials were printed or changed.
+- Chrome exists at `C:\Program Files\Google\Chrome\Application\chrome.exe`; headless `--dump-dom https://example.com` returned no page content, consistent with blocked network. CUA browser runtime failed during kernel asset initialization.
+- `npm run typecheck`, `npm run lint`, `npm test` (7 passed), `npm run build`: passed after latest changes.
+- Scoring tests execute compiled TypeScript functions and verify weighted arithmetic, fallback, and invalid/missing/incomplete response rejection.
 
 ## Human / environment actions
 

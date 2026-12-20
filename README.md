@@ -35,7 +35,7 @@ The localhost backend requests scores and evidence for Visibility, Feedback, Con
 
 ## Scoring and reports
 
-No weighted overall score is currently implemented. JSON export contains page URL/title/time/language, findings and limitations. No real public-site reports are included because no live browser audits were conducted in this environment.
+The deterministic score is `max(0, 100 - (20×Critical + 12×High + 6×Medium + 2×Low))`. The interpretive score is the arithmetic mean of the six validated principle scores. When all six are available, combined score is `0.70×deterministic + 0.30×interpretive`, rounded to an integer. If LLM results are unavailable, the combined score falls back to the deterministic score and explicitly indicates that no blend occurred. JSON export contains page URL/title/time/language, findings and scoring. No real public-site reports are included because live browser audits could not be conducted in this environment.
 
 ## Validation status
 
