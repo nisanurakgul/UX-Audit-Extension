@@ -1,0 +1,11 @@
+{
+  "reportStatus": "awaiting-source-material",
+  "category": "healthcare",
+  "pageUrl": null,
+  "pageTitle": null,
+  "analyzedAt": null,
+  "scores": null,
+  "findings": [],
+  "validation": null,
+  "note": "This is an empty structure only, not a completed audit. Replace fields only from the original analysis evidence."
+}

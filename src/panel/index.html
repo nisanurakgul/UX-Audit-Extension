@@ -13,6 +13,7 @@
       <button id="analyze-btn" type="button">Analyze Current Page</button>
       <button id="export-btn" type="button" disabled>Export JSON report</button>
       <label><input id="llm-consent" type="checkbox" /> Send sanitized page structure to Claude (requires local backend)</label>
+      <p id="privacy-detail">If enabled, selected headings, navigation labels, and button/link text (up to 200 elements, with common emails and long numbers masked) are sent to the locally running backend, then to Anthropic. Do not use on authenticated or sensitive pages.</p>
       <button id="llm-btn" type="button" disabled>Run Norman analysis</button>
       <p id="privacy">Privacy: local audit only. Form values and keyboard events are never collected.</p>
       <p id="scores"></p>
