@@ -1,39 +1,53 @@
 # UX Doctor project status
 
-Updated 2026-12-19. Status reflects repository inspection and local checks only.
+Updated 2026-12-19 after repository/report review.
 
-| Requirement | Status | Evidence / remaining work |
+## Completed and evidenced
+
+| Area | Status | Evidence |
 |---|---|---|
-| MV3 extension, TypeScript, side panel | Partial | Existing Vite/CRXJS build, panel, active tab injection. |
-| Deterministic six checks | Partial | Image alt, labeling, small targets, lang, approximate contrast implemented. axe-core is not installed/integrated; these five local checks are not equivalent to axe/WCAG coverage. |
-| Norman six principles | Partial | Backend prompt and parsing for six principles; UI integration and live results pending. |
-| Claude backend security | Partial | Localhost endpoint; requires ANTHROPIC_API_KEY and has not been exercised against provider. |
-| Privacy | Partial | No keyboard/input value reads; endpoint requires confirmation and rejects `sensitive`; extension UI transmission confirmation and robust sensitive detection not implemented. |
-| Evidence validation | Partial | Backend checks submitted selectors and cited text; selector existence in live DOM is not checked by extension. |
-| Scoring and export | Partial | Deterministic score and 70/30 blend/fallback integrated in panel; backend scores validated for exactly six principles before display/blending. JSON export includes scoring once generated. |
-| DOM highlighting | Partial | Findings are clickable and invoke selector lookup, scroll, and outline; not runtime-verified in Chrome. |
-| Automated tests | Partial | 7 tests pass, including execution of compiled scoring functions and mocked six-principle payloads. Browser DOM/runtime tests not available. |
-| Three public website audits / three reports | Pending | No browser automation or network permission available in this execution. Reports directory intentionally has no fabricated reports. |
-| Consistency / hallucination metrics | Pending | Requires actual repeated Claude calls and captured outputs. |
-| Manual keyboard and screen reader comparison | Pending | Physical browser and screen-reader use required. |
-| Grandmother / 3 A.M. evaluation | Pending | Must be evidence-based on selected site audits. |
-| README, reflection, demo script | Partial | See README; demo materials provided; reflection is limited to actual development evidence. |
-| Git commits and push | Pending | No commits made; remote push not attempted. |
+| MV3 extension structure | Implemented; runtime not verified | Manifest, Vite/CRXJS build, panel, service worker, active-tab injection. |
+| Local deterministic checks | Partial | Five checks exist: image alt, common form naming, target dimensions, document language, approximate contrast. axe-core is absent. |
+| Finding presentation/export | Implemented; runtime not verified | Panel listing, JSON download, click-to-highlight code. |
+| Optional Claude path | Partial | Panel consent control and localhost backend exist; live provider behavior not verified. Heuristic sensitivity blocking is not robust. |
+| Scoring | Implemented in code | Severity penalties, six-score schema, 70/30 formula, deterministic fallback. Unit tests execute compiled scoring functions. |
+| Unit tests | Passed | Latest recorded suite: 7 passed, 0 failed. Coverage does not include real browser or provider behavior. |
+| Documentation | Updated | README rewritten as project documentation; this file retains internal tracking. |
+| Git publication | Completed through prior commits | Current branch was previously pushed; documentation changes in this task await commit/push. |
 
-## Checks run
+## Website analyses and validation evidence
 
-- `npm run typecheck`: passed after removing unused import and replacing the partial worker.
-- `npm run build`: previously passed before latest worker changes; rerun required.
-- `npm test`, `npm run lint`: scripts now defined; rerun required.
-- `npm view axe-core` failed with DNS `ENOTFOUND registry.npmjs.org`; npm cache contains no axe-core. axe-core remains absent.
-- Git inspection: no Git process and no `.git/index.lock`; `.git` directory inaccessible to normal Git writes in this managed workspace. No stale lock existed to remove.
-- Network diagnostics: registry `https://registry.npmjs.org/`, no proxy configured, DNS lookup returned no address, TCP connectivity failed, cache has no axe-core. No credentials were printed or changed.
-- Chrome exists at `C:\Program Files\Google\Chrome\Application\chrome.exe`; headless `--dump-dom https://example.com` returned no page content, consistent with blocked network. CUA browser runtime failed during kernel asset initialization.
-- `npm run typecheck`, `npm run lint`, `npm test` (7 passed), `npm run build`: passed after latest changes.
-- Scoring tests execute compiled TypeScript functions and verify weighted arithmetic, fallback, and invalid/missing/incomplete response rejection.
+The `reports/` directory was inspected and contains no report files. No analysis URLs, categories, findings, or metrics can be verified from the repository. Healthcare, Turkish e-commerce, and public-service report coverage therefore remains **unverified/pending in repository evidence**; no reports were created or modified in this documentation pass.
 
-## Human / environment actions
+The following assignment validations remain incomplete unless separate evidence is added:
 
-- Provide `ANTHROPIC_API_KEY` in a local environment to run actual LLM checks.
-- Load unpacked extension in Chrome to verify runtime and perform manual navigation/screen reader review.
-- Record demo video physically; no video is claimed.
+- Three-run LLM consistency test with actual scores and findings.
+- Hallucination verification, accepted/rejected findings, and unsupported-element ratio.
+- Manual keyboard plus screen-reader comparison.
+- Evidence-based Grandmother Test and 3 A.M. Emergency Test.
+- Interactive Chrome verification of load, inspection, highlighting, JSON export, privacy flow, and LLM failure behavior.
+- Demo recording (no recording file found).
+
+## Environment findings
+
+- npm registry DNS lookup failed (`ENOTFOUND registry.npmjs.org`); the npm cache had no axe-core package. axe-core remains uninstalled and is not claimed as integrated.
+- Chrome is installed, but the headless public-page request returned no page content. Browser automation initialization failed. No real website audits are claimed.
+- Claude validation requires both network access and a valid `ANTHROPIC_API_KEY`; neither live results nor a consistency metric are available.
+- Physical screen-reader interaction and video recording require a human-operated environment.
+
+## Latest automated checks
+
+Latest recorded before this documentation-only update:
+
+- `npm run typecheck` — passed.
+- `npm run lint` — passed; currently invokes TypeScript checking.
+- `npm test` — passed, 7 tests.
+- `npm run build` — passed.
+
+Rerun these commands after documentation changes if source code changes are added.
+
+## Remaining manual/environment work
+
+- Restore registry/public network access to install and bundle axe-core and perform live website analyses.
+- Configure a private Anthropic key to run actual LLM validation.
+- Verify the extension in interactive Chrome; perform screen-reader tests and record the demonstration.
